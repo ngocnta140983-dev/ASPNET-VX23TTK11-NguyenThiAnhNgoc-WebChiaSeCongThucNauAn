@@ -1,0 +1,114 @@
+﻿@model CookingRecipeWebsite.Models.User
+
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="cozy-card mx-auto mt-5" style="max-width: 500px;">
+    <div class="card-body">
+        <h1 class="cozy-title text-center">Đăng ký</h1>
+        <form asp-action="Register" method="post" id="registerForm">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="cozy-error alert alert-danger">@Html.ValidationSummary(false)</div>
+            }
+            <div class="form-group mb-3">
+                <label asp-for="Email" class="cozy-label">Email</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                    <input asp-for="Email" class="form-control cozy-input" value="@Model?.Email" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Password" class="cozy-label">Mật khẩu</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input asp-for="Password" type="password" class="form-control cozy-input" id="passwordInput" />
+                    <span class="input-group-text">
+                        <i id="passwordToggleIcon" class="bi bi-eye cozy-toggle-icon" onclick="togglePassword('passwordInput', this)"></i>
+                    </span>
+                </div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="ConfirmPassword" class="cozy-label">Xác nhận mật khẩu</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input asp-for="ConfirmPassword" type="password" class="form-control cozy-input" id="confirmPasswordInput" />
+                    <span class="input-group-text">
+                        <i id="confirmPasswordToggleIcon" class="bi bi-eye cozy-toggle-icon" onclick="togglePassword('confirmPasswordInput', this)"></i>
+                    </span>
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+            <div class="d-flex justify-content-between">
+                <button type="submit" class="btn cozy-btn cozy-btn-login">Đăng ký</button>
+                <a asp-action="Login" class="btn cozy-btn cozy-btn-register">Đăng nhập</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Popup thông báo -->
+<div id="successPopup" class="modal cozy-modal" tabindex="-1" role="dialog" style="display: none;">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header cozy-modal-header">
+                <h5 class="modal-title">Đăng ký thành công</h5>
+            </div>
+            <div class="modal-body">
+                <p>Bạn đã đăng ký thành công! Chuyển sang trang đăng nhập sau 2 giây...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Toggle hiển thị mật khẩu
+        function togglePassword(inputId, iconElement) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                iconElement.classList.remove("bi-eye");
+                iconElement.classList.add("bi-eye-slash");
+            } else {
+                input.type = "password";
+                iconElement.classList.remove("bi-eye-slash");
+                iconElement.classList.add("bi-eye");
+            }
+        }
+
+        // Xử lý submit form và hiển thị popup
+        document.getElementById("registerForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+            const form = this;
+
+            fetch(form.action, {
+                method: "POST",
+                body: new FormData(form),
+                headers: {
+                    "Accept": "application/json"
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const popup = document.getElementById("successPopup");
+                    popup.style.display = "block";
+                    setTimeout(() => {
+                        window.location.href = "@Url.Action("Login", "Home")";
+                    }, 2000);
+                } else {
+                    form.submit();
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                form.submit();
+            });
+        });
+    </script>
+}
